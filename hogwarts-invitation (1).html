@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คำเชิญจากฮอกวอตส์</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dark: #8B6914;
+    --parchment: #F5EDD3;
+    --parchment-dark: #E8D8A8;
+    --ink: #1A0F00;
+    --ink-light: #3D2B0A;
+    --crimson: #8B0000;
+    --crimson-light: #B22222;
+    --seal-red: #A0200F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0A0A0F;
+    min-height: 100vh;
+    font-family: 'IM Fell English', serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Stars background */
+  .stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    opacity: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--bright); transform: scale(1); }
+  }
+
+  /* Floating particles (magical dust) */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: float-up linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg) scale(0); }
+    10% { opacity: 0.8; transform: translateY(-50px) rotate(45deg) scale(1); }
+    90% { opacity: 0.4; transform: translateY(-80vh) rotate(270deg) scale(0.5); }
+    100% { opacity: 0; transform: translateY(-90vh) rotate(360deg) scale(0); }
+  }
+
+  /* Page envelope reveal */
+  .envelope-wrapper {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0A0A0F;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+
+  .envelope-wrapper.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .envelope {
+    width: min(480px, 90vw);
+    position: relative;
+    cursor: pointer;
+    animation: envelope-appear 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes envelope-appear {
+    from { transform: translateY(80px) scale(0.8) rotate(-3deg); opacity: 0; }
+    to { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .envelope svg { width: 100%; filter: drop-shadow(0 20px 60px rgba(201, 168, 76, 0.4)); }
+
+  .open-hint {
+    text-align: center;
+    color: var(--gold);
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    margin-top: 24px;
+    opacity: 0;
+    animation: fade-in 1s ease 2s both;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 20px rgba(201,168,76,0.6);
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .seal-pulse {
+    animation: seal-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes seal-glow {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(201,168,76,0.4)); }
+    50% { filter: drop-shadow(0 0 16px rgba(201,168,76,0.9)); }
+  }
+
+  /* Main letter */
+  .letter-container {
+    position: relative;
+    z-index: 10;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .letter-container.visible { opacity: 1; }
+
+  .letter {
+    background: var(--parchment);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    border-radius: 2px;
+    padding: 60px 70px 70px;
+    position: relative;
+    box-shadow:
+      0 0 0 1px var(--gold-dark),
+      0 0 0 4px var(--parchment),
+      0 0 0 5px var(--gold-dark),
+      0 30px 80px rgba(0,0,0,0.8),
+      inset 0 0 80px rgba(139,105,20,0.08);
+  }
+
+  @media (max-width: 600px) {
+    .letter { padding: 36px 28px 48px; }
+  }
+
+  /* Decorative corners */
+  .letter::before, .letter::after {
+    content: '';
+    position: absolute;
+    width: 60px; height: 60px;
+    border-color: var(--gold-dark);
+    border-style: solid;
+    opacity: 0.5;
+  }
+
+  .letter::before {
+    top: 12px; left: 12px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .letter::after {
+    bottom: 12px; right: 12px;
+    border-width: 0 2px 2px 0;
+  }
+
+  .corner-br {
+    position: absolute;
+    bottom: 12px; left: 12px;
+    width: 60px; height: 60px;
+    border: 2px solid var(--gold-dark);
+    border-right: none;
+    border-top: none;
+    opacity: 0.5;
+  }
+
+  .corner-tr {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 60px; height: 60px;
+    border: 2px solid var(--gold-dark);
+    border-left: none;
+    border-bottom: none;
+    opacity: 0.5;
+  }
+
+  /* Hogwarts crest area */
+  .crest-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .hogwarts-title {
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    color: var(--gold-dark);
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .divider-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 28px;
+  }
+
+  .divider-line::before, .divider-line::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dark), transparent);
+  }
+
+  .divider-ornament {
+    color: var(--gold-dark);
+    font-size: 1.2rem;
+  }
+
+  /* Waterline / rule lines */
+  .ruled-bg {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 31px,
+      rgba(139,105,20,0.07) 31px,
+      rgba(139,105,20,0.07) 32px
+    );
+    background-position: 0 72px;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  /* Typography */
+  .salutation {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: var(--ink);
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  .body-text {
+    color: var(--ink-light);
+    font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+    line-height: 2.0;
+    margin-bottom: 16px;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .body-text em { font-style: italic; color: var(--crimson); }
+  .body-text strong { font-family: 'Cinzel', serif; font-weight: 600; font-size: 0.95em; }
+
+  .info-box {
+    border: 1px solid var(--gold-dark);
+    border-left: 4px solid var(--gold-dark);
+    background: rgba(139,105,20,0.06);
+    padding: 20px 24px;
+    margin: 28px 0;
+    position: relative;
+  }
+
+  .info-box-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 12px;
+  }
+
+  .info-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: clamp(0.88rem, 2vw, 1rem);
+    color: var(--ink);
+    align-items: baseline;
+  }
+
+  .info-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-light);
+    min-width: 90px;
+    opacity: 0.75;
+  }
+
+  .info-value { flex: 1; color: var(--ink); font-style: italic; }
+
+  .warning-box {
+    border: 1px dashed var(--crimson);
+    background: rgba(139,0,0,0.04);
+    padding: 14px 20px;
+    margin: 24px 0;
+    font-size: 0.88rem;
+    color: var(--crimson);
+    font-style: italic;
+    text-align: center;
+  }
+
+  .closing {
+    margin-top: 32px;
+    font-size: 1rem;
+    color: var(--ink-light);
+    line-height: 1.8;
+  }
+
+  .signature {
+    font-family: 'UnifrakturMaguntia', cursive;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    color: var(--ink);
+    margin-top: 8px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+
+  .post-scriptum {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(139,105,20,0.2);
+    font-size: 0.88rem;
+    color: var(--ink-light);
+    font-style: italic;
+    line-height: 1.9;
+  }
+
+  .house-badges {
+    display: flex;
+    justify-content: center;
+    gap: clamp(12px, 3vw, 28px);
+    margin: 36px 0 20px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    text-align: center;
+    opacity: 0.85;
+    transition: opacity 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .badge:hover { opacity: 1; transform: translateY(-3px) scale(1.05); }
+
+  .badge-icon {
+    width: clamp(44px, 8vw, 60px);
+    height: clamp(44px, 8vw, 60px);
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    border-radius: 50%;
+    border: 1.5px solid;
+  }
+
+  .badge-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.5rem, 1.5vw, 0.7rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .badge.gryffindor .badge-icon { background: rgba(116,0,1,0.12); border-color: #740001; color: #740001; }
+  .badge.gryffindor .badge-name { color: #740001; }
+  .badge.slytherin .badge-icon { background: rgba(26,71,42,0.12); border-color: #1A472A; color: #1A472A; }
+  .badge.slytherin .badge-name { color: #1A472A; }
+  .badge.ravenclaw .badge-icon { background: rgba(14,26,64,0.12); border-color: #0E1A40; color: #0E1A40; }
+  .badge.ravenclaw .badge-name { color: #0E1A40; }
+  .badge.hufflepuff .badge-icon { background: rgba(236,185,11,0.12); border-color: #B8860B; color: #B8860B; }
+  .badge.hufflepuff .badge-name { color: #B8860B; }
+
+  .rsvp-area {
+    text-align: center;
+    margin-top: 48px;
+  }
+
+  .rsvp-btn {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--parchment);
+    background: var(--gold-dark);
+    border: 1px solid var(--gold);
+    padding: 14px 40px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rsvp-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    transition: left 0.4s ease;
+  }
+
+  .rsvp-btn:hover { background: var(--gold); color: var(--ink); letter-spacing: 0.28em; }
+  .rsvp-btn:hover::before { left: 100%; }
+
+  .rsvp-note {
+    font-size: 0.78rem;
+    color: var(--ink-light);
+    margin-top: 10px;
+    opacity: 0.6;
+    letter-spacing: 0.05em;
+    font-style: italic;
+  }
+
+  /* Wax seal at bottom */
+  .seal-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+  }
+
+  /* Scroll appearance animation for letter elements */
+  .appear {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .appear.show { opacity: 1; transform: translateY(0); }
+
+  .lightning-bolt {
+    display: inline-block;
+    animation: bolt-flash 3s ease-in-out infinite;
+  }
+
+  @keyframes bolt-flash {
+    0%, 90%, 100% { opacity: 1; }
+    95% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Envelope screen -->
+<div class="envelope-wrapper" id="envelope-screen">
+  <div>
+    <div class="envelope" id="envelope-click">
+      <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="envGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#F5EDD3"/>
+            <stop offset="100%" style="stop-color:#D9C882"/>
+          </linearGradient>
+          <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#E8D8A8"/>
+            <stop offset="100%" style="stop-color:#C9B86C"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Envelope body -->
+        <rect x="4" y="4" width="472" height="312" rx="3" fill="#C9A84C" opacity="0.3"/>
+        <rect x="2" y="2" width="472" height="312" rx="3" fill="url(#envGrad)" stroke="#8B6914" stroke-width="1.5"/>
+
+        <!-- Inner fold lines -->
+        <line x1="2" y1="2" x2="240" y2="180" stroke="#C9A84C" stroke-width="0.8" opacity="0.4"/>
+        <line x1="474" y1="2" x2="240" y2="180" stroke="#C9A84C" stroke-width="0.8" opacity="0.4"/>
+        <line x1="2" y1="314" x2="240" y2="180" stroke="#C9A84C" stroke-width="0.8" opacity="0.4"/>
+        <line x1="474" y1="314" x2="240" y2="180" stroke="#C9A84C" stroke-width="0.8" opacity="0.4"/>
+
+        <!-- Envelope flap (top triangle) -->
+        <polygon points="2,2 474,2 240,160" fill="url(#flapGrad)" stroke="#8B6914" stroke-width="1.5" stroke-linejoin="round"/>
+
+        <!-- Wax seal -->
+        <g class="seal-pulse" transform="translate(240,158)">
+          <circle r="36" fill="#8B0000" stroke="#C9A84C" stroke-width="2"/>
+          <circle r="31" fill="none" stroke="#C9A84C" stroke-width="0.8" opacity="0.6"/>
+          <!-- H letter -->
+          <text x="0" y="8" text-anchor="middle" font-family="Cinzel, serif" font-size="28" font-weight="700" fill="#C9A84C">H</text>
+          <!-- Stars around seal -->
+          <text x="-22" y="-18" text-anchor="middle" font-size="8" fill="#C9A84C" opacity="0.7">★</text>
+          <text x="22" y="-18" text-anchor="middle" font-size="8" fill="#C9A84C" opacity="0.7">★</text>
+          <text x="-22" y="26" text-anchor="middle" font-size="8" fill="#C9A84C" opacity="0.7">★</text>
+          <text x="22" y="26" text-anchor="middle" font-size="8" fill="#C9A84C" opacity="0.7">★</text>
+        </g>
+
+        <!-- Address text -->
+        <text x="240" y="230" text-anchor="middle" font-family="'IM Fell English', serif" font-style="italic" font-size="14" fill="#3D2B0A" opacity="0.8">ผู้มีเกียรติ</text>
+        <text x="240" y="252" text-anchor="middle" font-family="'IM Fell English', serif" font-style="italic" font-size="13" fill="#3D2B0A" opacity="0.7">ห้องที่มีหน้าต่างอยู่ใต้บันได</text>
+        <text x="240" y="272" text-anchor="middle" font-family="Cinzel, serif" font-size="11" fill="#8B6914" letter-spacing="2" opacity="0.6">ถนนไพรเวต ดรายฟ์ หมายเลข 4</text>
+
+        <!-- Hogwarts stamp top right -->
+        <g transform="translate(410,40)">
+          <rect x="-28" y="-14" width="56" height="28" rx="2" fill="none" stroke="#8B0000" stroke-width="1" opacity="0.5"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Cinzel, serif" font-size="7" fill="#8B0000" opacity="0.6" letter-spacing="1">HOGWARTS</text>
+        </g>
+      </svg>
+    </div>
+    <p class="open-hint">✦ คลิกเพื่อเปิดซองจดหมาย ✦</p>
+  </div>
+</div>
+
+<!-- Main letter -->
+<div class="letter-container" id="letter-container">
+  <div class="letter">
+    <div class="ruled-bg"></div>
+    <div class="corner-br"></div>
+    <div class="corner-tr"></div>
+
+    <div class="crest-row appear" id="a1">
+      <svg width="90" height="96" viewBox="0 0 90 96" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shield shape -->
+        <path d="M5,5 L85,5 L85,65 L45,91 L5,65 Z" fill="none" stroke="#8B6914" stroke-width="1.5"/>
+        <path d="M5,5 L85,5 L85,65 L45,91 L5,65 Z" fill="rgba(139,105,20,0.06)"/>
+        <!-- Quarters divider -->
+        <line x1="45" y1="5" x2="45" y2="78" stroke="#8B6914" stroke-width="0.8" opacity="0.5"/>
+        <line x1="5" y1="38" x2="85" y2="38" stroke="#8B6914" stroke-width="0.8" opacity="0.5"/>
+        <!-- Four house symbols -->
+        <text x="25" y="30" text-anchor="middle" font-size="18">🦁</text>
+        <text x="65" y="30" text-anchor="middle" font-size="18">🦅</text>
+        <text x="25" y="65" text-anchor="middle" font-size="18">🐍</text>
+        <text x="65" y="65" text-anchor="middle" font-size="18">🦡</text>
+        <!-- H at center -->
+        <text x="45" y="42" text-anchor="middle" font-family="Cinzel,serif" font-size="13" font-weight="700" fill="#8B6914">H</text>
+      </svg>
+    </div>
+
+    <p class="hogwarts-title appear" id="a2">Hogwarts School of Witchcraft and Wizardry</p>
+
+    <div class="divider-line appear" id="a3">
+      <span class="divider-ornament">⚡</span>
+    </div>
+
+    <p class="salutation appear" id="a4">เรียน นักเวทย์ผู้มีเกียรติ</p>
+
+    <p class="body-text appear" id="a5">
+      ด้วยความยินดียิ่ง คณาจารย์แห่ง<strong>โรงเรียนฮอกวอตส์แห่งเวทมนตร์และเวทศาสตร์</strong>
+      ขอเชิญท่านร่วมงาน <em>งานเลี้ยงฉลองครบรอบสถาปนาโรงเรียน</em> ซึ่งจะจัดขึ้น ณ ห้องโถงใหญ่
+      ภายใต้หลังคาที่ประดับด้วยท้องฟ้าจำลองอันไม่มีที่สิ้นสุด
+    </p>
+
+    <p class="body-text appear" id="a6">
+      คืนนี้จะเต็มไปด้วยเสน่ห์แห่งเวทมนตร์ ดนตรีจากวงโทดส์ไร้ตาแห่งป่าต้องห้าม
+      การสาธิตคาถาระดับมาสเตอร์ และของว่างวิเศษจากครัวของป้าวิมป็อต
+      อาจารย์ดัมเบิลดอร์จะนำท่านผ่านประวัติศาสตร์อันน่าตื่นเต้น พร้อมข้อเปิดเผยที่ไม่มีใครคาดคิด
+    </p>
+
+    <div class="info-box appear" id="a7">
+      <p class="info-box-title">✦ รายละเอียดงาน ✦</p>
+      <div class="info-row">
+        <span class="info-label">วันที่</span>
+        <span class="info-value">วันเสาร์ที่ ๓๑ ตุลาคม พ.ศ. ๒๕๖๘ (คืนฮาโลวีน)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">เวลา</span>
+        <span class="info-value">เมื่อพระอาทิตย์ลาลับขอบฟ้า (ประมาณ ๑๙:๐๐ น.)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">สถานที่</span>
+        <span class="info-value">ห้องโถงใหญ่ ปราสาทฮอกวอตส์ สกอตแลนด์</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">การแต่งกาย</span>
+        <span class="info-value">เครื่องแบบโรงเรียน หรือชุดราตรีสีเขียวมรกต</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">การเดินทาง</span>
+        <span class="info-value">รถไฟฮอกวอตส์เอ็กซ์เพรส — ชานชาลา ๙¾</span>
+      </div>
+    </div>
+
+    <p class="body-text appear" id="a8">
+      กรุณาเตรียมไม้กายสิทธิ์ของท่านให้พร้อม
+      ห้องโถงใหญ่จะมีของประดับตกแต่งสั่งพิเศษจาก<em>ไดแอกอนอัลลี</em>
+      ซึ่งรับประกันว่าจะทำให้ท่านตะลึงงัน และกรุณาอย่าแวะร้าน Borgin and Burkes
+      ก่อนเดินทางมา เพราะอาจทำให้ท่านมาสาย
+    </p>
+
+    <div class="warning-box appear" id="a9">
+      ⚠ &nbsp; โปรดทราบ: <strong>ห้องที่สาม</strong>ทางขวาของทางแยกที่สี่จากบันไดใหญ่
+      เป็นเขตหวงห้ามในปีนี้ด้วยเหตุผลที่เกินกว่าจะอธิบาย &nbsp; ⚠
+    </div>
+
+    <div class="house-badges appear" id="a10">
+      <div class="badge gryffindor">
+        <div class="badge-icon">🦁</div>
+        <div class="badge-name">Gryffindor</div>
+      </div>
+      <div class="badge ravenclaw">
+        <div class="badge-icon">🦅</div>
+        <div class="badge-name">Ravenclaw</div>
+      </div>
+      <div class="badge slytherin">
+        <div class="badge-icon">🐍</div>
+        <div class="badge-name">Slytherin</div>
+      </div>
+      <div class="badge hufflepuff">
+        <div class="badge-icon">🦡</div>
+        <div class="badge-name">Hufflepuff</div>
+      </div>
+    </div>
+
+    <div class="closing appear" id="a11">
+      <p>ด้วยความนับถืออย่างสูงสุด</p>
+    </div>
+
+    <div class="signature appear" id="a12">Albus Percival Wulfric Brian Dumbledore</div>
+
+    <p style="font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.1em; color:var(--gold-dark); margin-top:4px; opacity:0.7;" class="appear" id="a13">
+      อาจารย์ใหญ่ — เครื่องราชอิสริยาภรณ์เมอร์ลิน ชั้นหนึ่ง
+    </p>
+
+    <div class="post-scriptum appear" id="a14">
+      <strong style="font-family:'Cinzel',serif; font-size:0.8em; font-style:normal;">ป.ล.</strong>
+      หากนกฮูกของท่านไม่สามารถนำจดหมายนี้มาถึงมือท่านได้ด้วยตัวเอง
+      นั่นอาจหมายความว่าท่านกำลังซ่อนตัวจากพวกเรา ซึ่งเป็นเรื่องน่าเป็นห่วงอย่างยิ่ง
+    </div>
+
+    <div class="seal-footer appear" id="a15">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="36" fill="#8B0000" stroke="#C9A84C" stroke-width="2"/>
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#C9A84C" stroke-width="0.8" opacity="0.6"/>
+        <text x="40" y="46" text-anchor="middle" font-family="Cinzel,serif" font-size="26" font-weight="700" fill="#C9A84C">H</text>
+      </svg>
+    </div>
+
+    <div class="rsvp-area appear" id="a16">
+      <button class="rsvp-btn" onclick="handleRSVP()">
+        ⚡ ยืนยันการเข้าร่วม ⚡
+      </button>
+      <p class="rsvp-note">กรุณาตอบรับภายในวันที่ ๒๕ ตุลาคม ผ่านนกฮูกส่วนตัวของท่าน</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Generate stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 180; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      --dur:${2+Math.random()*4}s;
+      --bright:${0.4+Math.random()*0.6};
+      animation-delay:${Math.random()*5}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // Generate floating particles
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 5 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      bottom:${Math.random()*20}%;
+      animation-duration:${8+Math.random()*12}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    document.body.appendChild(p);
+  }
+
+  // Envelope open
+  document.getElementById('envelope-click').addEventListener('click', openLetter);
+
+  function openLetter() {
+    const screen = document.getElementById('envelope-screen');
+    screen.classList.add('hidden');
+
+    const container = document.getElementById('letter-container');
+    container.classList.add('visible');
+
+    setTimeout(() => {
+      const elements = document.querySelectorAll('.appear');
+      elements.forEach((el, i) => {
+        setTimeout(() => el.classList.add('show'), i * 80);
+      });
+    }, 300);
+  }
+
+  function handleRSVP() {
+    const btn = document.querySelector('.rsvp-btn');
+    btn.textContent = '✓ ได้รับการยืนยันแล้ว — ยินดีต้อนรับสู่ฮอกวอตส์';
+    btn.style.background = '#1A472A';
+    btn.style.borderColor = '#2D6A4F';
+    btn.style.letterSpacing = '0.08em';
+    btn.style.cursor = 'default';
+    btn.onclick = null;
+  }
+</script>
+</body>
+</html>
